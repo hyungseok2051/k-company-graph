@@ -1,0 +1,2934 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "K-Company Graph",
+    "description": "\n**한국 기업 정보·변경 웹훅 API** — 사업자등록번호 하나로 공식 공개 API 4곳을 통합합니다.\n\n| 소스 | 제공 데이터 | 키 |\n|---|---|---|\n| 국세청 사업자등록 상태조회 | 계속사업자/휴업/폐업, 과세유형 | data.go.kr |\n| 금융감독원 OpenDART | 기업개황, 최근 공시 | OpenDART |\n| 금융위원회 기업기본정보 | 법인등록번호, 대표자, 설립일, 종업원 수, 상장시장 | data.go.kr |\n| 조달청 나라장터(G2B) | 사업자번호로 매칭한 공공계약 | data.go.kr |\n\n### 요금제\n| 플랜 | 월 요금 | USD | 월 호출 | 워치 |\n|---|---|---|---|---|\n| Free | ₩0 | $0 | 1,000 | 1 |\n| Starter | ₩99,000 | $75 | 25,000 | 20 |\n| Pro | ₩299,000 | $225 | 150,000 | 100 |\n| Business | ₩499,000 | $375 | 600,000 | 500 |\n\n### 인증\n모든 `/v1/companies/*`, `/v1/watches/*` 요청에 `X-API-Key` 헤더가 필요합니다.\n`/v1/plans`, `/v1/sources`, `/health` 는 공개입니다.\n\n### 웹훅 서명\n`X-KCG-Signature: t=<unix>,v1=<hex>` 이고, 서명 대상은 `\"{t}.{raw_body}\"` 입니다.\n`hmac_sha256(secret, f\"{t}.\".encode() + body)` 로 검증하세요 (허용 오차 300초).\n\n### 개인정보\n법인·사업자 정보만 다룹니다. 대표자 연락처, 담당자 전화번호, 주민등록번호 등\n개인 식별 정보는 원천 응답에 있어도 저장·응답하지 않습니다.\n",
+    "contact": {
+      "name": "K-Company Graph",
+      "url": "https://kcompanygraph.example/"
+    },
+    "license": {
+      "name": "Commercial",
+      "url": "https://kcompanygraph.example/terms"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "헬스 체크 (키 불필요)",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plans": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "요금제 (키 불필요)",
+        "operationId": "plans_v1_plans_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanOut"
+                  },
+                  "type": "array",
+                  "title": "Response Plans V1 Plans Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sources": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "소스 준비 상태와 활용 신청 안내 (키 불필요)",
+        "operationId": "sources_v1_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Sources V1 Sources Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "내 키의 사용량",
+        "operationId": "usage_v1_usage_get",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies/{biz_no}": {
+      "get": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "사업자등록번호 하나로 4개 공식 소스 통합 조회",
+        "description": "국세청 상태, OpenDART 기업개황·공시, 금융위 기업개황, 나라장터 계약을 사업자등록번호 기준으로 병합합니다. 체크섬이 틀린 번호는 소스를 호출하지 않고 422로 거절합니다.",
+        "operationId": "get_company_v1_companies__biz_no__get",
+        "parameters": [
+          {
+            "name": "biz_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Biz No"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "캐시를 무시하고 실시간 조회 (Pro 이상)",
+              "default": false,
+              "title": "Refresh"
+            },
+            "description": "캐시를 무시하고 실시간 조회 (Pro 이상)"
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies/{biz_no}/disclosures": {
+      "get": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "최근 공시 (OpenDART)",
+        "operationId": "get_disclosures_v1_companies__biz_no__disclosures_get",
+        "parameters": [
+          {
+            "name": "biz_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Biz No"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Refresh"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisclosureListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies/{biz_no}/contracts": {
+      "get": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "최근 나라장터 계약 (G2B)",
+        "operationId": "get_contracts_v1_companies__biz_no__contracts_get",
+        "parameters": [
+          {
+            "name": "biz_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Biz No"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Refresh"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies/{biz_no}/dart-link": {
+      "post": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "OpenDART 고유번호 연결 (사업자번호 대조 후 저장)",
+        "description": "OpenDART는 사업자등록번호가 아니라 8자리 고유번호로 공시를 찾습니다. 이 엔드포인트는 고유번호로 기업개황을 조회해 사업자번호가 일치할 때만 저장합니다.",
+        "operationId": "link_dart_v1_companies__biz_no__dart_link_post",
+        "parameters": [
+          {
+            "name": "biz_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Biz No"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DartLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DartLinkResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies/bulk": {
+      "post": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "사업자번호 최대 20건 일괄 조회 (Business)",
+        "operationId": "bulk_lookup_v1_companies_bulk_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/watches": {
+      "post": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "사업자번호 변경 감시 등록 (웹훅)",
+        "description": "등록 시점의 상태를 기준 스냅샷으로 저장하고, 그 이후의 영업상태·과세유형·법인명·주소 변경, 새 공시, 새 나라장터 계약을 서명된 웹훅으로 보냅니다. secret은 이 응답에서만 노출되므로 서명 검증에 사용할 곳에 보관하세요.",
+        "operationId": "create_watch_v1_watches_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "내 워치 목록",
+        "operationId": "list_watches_v1_watches_get",
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Active"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WatchOut"
+                  },
+                  "title": "Response List Watches V1 Watches Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/watches/{watch_id}": {
+      "get": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "워치 상세",
+        "operationId": "get_watch_v1_watches__watch_id__get",
+        "parameters": [
+          {
+            "name": "watch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch Id"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "워치 수정 (일시정지·주소·이벤트)",
+        "operationId": "update_watch_v1_watches__watch_id__patch",
+        "parameters": [
+          {
+            "name": "watch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch Id"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "워치 삭제",
+        "operationId": "delete_watch_v1_watches__watch_id__delete",
+        "parameters": [
+          {
+            "name": "watch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch Id"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Delete Watch V1 Watches  Watch Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/watches/{watch_id}/check": {
+      "post": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "지금 변경 감지 실행",
+        "operationId": "check_watch_v1_watches__watch_id__check_post",
+        "parameters": [
+          {
+            "name": "watch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch Id"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/watches/{watch_id}/test": {
+      "post": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "테스트 이벤트 전송",
+        "operationId": "test_watch_v1_watches__watch_id__test_post",
+        "parameters": [
+          {
+            "name": "watch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch Id"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/watches/{watch_id}/events": {
+      "get": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "감지된 변경 이벤트",
+        "operationId": "list_events_v1_watches__watch_id__events_get",
+        "parameters": [
+          {
+            "name": "watch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventOut"
+                  },
+                  "title": "Response List Events V1 Watches  Watch Id  Events Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/watches/{watch_id}/deliveries": {
+      "get": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "웹훅 전송 기록",
+        "operationId": "list_deliveries_v1_watches__watch_id__deliveries_get",
+        "parameters": [
+          {
+            "name": "watch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeliveryOut"
+                  },
+                  "title": "Response List Deliveries V1 Watches  Watch Id  Deliveries Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/keys": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "API 키 발급",
+        "operationId": "create_key_v1_admin_keys_post",
+        "parameters": [
+          {
+            "name": "X-Admin-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "API 키 목록 (키 값은 노출되지 않음)",
+        "operationId": "list_keys_v1_admin_keys_get",
+        "parameters": [
+          {
+            "name": "X-Admin-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KeyOut"
+                  },
+                  "title": "Response List Keys V1 Admin Keys Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/keys/{key_id}/revoke": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "API 키 폐기",
+        "operationId": "revoke_key_v1_admin_keys__key_id__revoke_post",
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key Id"
+            }
+          },
+          {
+            "name": "X-Admin-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/keys/{key_id}/reset-quota": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "월 쿼터 초기화",
+        "operationId": "reset_quota_v1_admin_keys__key_id__reset_quota_post",
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key Id"
+            }
+          },
+          {
+            "name": "X-Admin-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/checks/run": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "활성 워치 전체 변경 감지 실행 (크론용)",
+        "operationId": "run_checks_v1_admin_checks_run_post",
+        "parameters": [
+          {
+            "name": "X-Admin-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RunChecksRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Run Checks V1 Admin Checks Run Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/cache/clear": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "TTL 캐시 비우기",
+        "operationId": "clear_cache_v1_admin_cache_clear_post",
+        "parameters": [
+          {
+            "name": "X-Admin-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Clear Cache V1 Admin Cache Clear Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BulkItem": {
+        "properties": {
+          "biz_no": {
+            "type": "string",
+            "title": "Biz No"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "biz_no",
+          "ok"
+        ],
+        "title": "BulkItem"
+      },
+      "BulkRequest": {
+        "properties": {
+          "biz_nos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Biz Nos",
+            "examples": [
+              [
+                "124-81-00998"
+              ]
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "biz_nos"
+        ],
+        "title": "BulkRequest"
+      },
+      "BulkResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BulkItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "attribution"
+        ],
+        "title": "BulkResponse"
+      },
+      "CheckResult": {
+        "properties": {
+          "watch_id": {
+            "type": "string",
+            "title": "Watch Id"
+          },
+          "checked_at": {
+            "type": "string",
+            "title": "Checked At"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventOut"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryOut"
+            },
+            "type": "array",
+            "title": "Deliveries"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Snapshot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "watch_id",
+          "checked_at",
+          "events",
+          "deliveries",
+          "sources",
+          "snapshot"
+        ],
+        "title": "CheckResult"
+      },
+      "CompanyProfile": {
+        "properties": {
+          "biz_no": {
+            "type": "string",
+            "title": "Biz No",
+            "description": "정규화된 10자리 사업자등록번호"
+          },
+          "biz_no_formatted": {
+            "type": "string",
+            "title": "Biz No Formatted",
+            "description": "표시용 000-00-00000"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "name_eng": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Eng"
+          },
+          "corp_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corp Code",
+            "description": "OpenDART 고유번호(8자리)"
+          },
+          "jurir_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurir No",
+            "description": "법인등록번호"
+          },
+          "stock_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Code"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market",
+            "description": "Y 유가 / K 코스닥 / N 코넥스 / E 기타"
+          },
+          "nts_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nts Status",
+            "description": "계속사업자 / 휴업 / 폐업"
+          },
+          "nts_status_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nts Status Code",
+            "description": "01 계속 / 02 휴업 / 03 폐업"
+          },
+          "tax_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Type"
+          },
+          "closure_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closure Date"
+          },
+          "representative": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Representative"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "industry_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry Code"
+          },
+          "founded_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Founded Date"
+          },
+          "employee_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employee Count"
+          },
+          "homepage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Homepage"
+          },
+          "fiscal_month": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Month"
+          },
+          "main_business": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Main Business"
+          },
+          "disclosures": {
+            "items": {
+              "$ref": "#/components/schemas/Disclosure"
+            },
+            "type": "array",
+            "title": "Disclosures"
+          },
+          "contracts": {
+            "items": {
+              "$ref": "#/components/schemas/Contract"
+            },
+            "type": "array",
+            "title": "Contracts"
+          },
+          "signals": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Signals"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/Conflict"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "provenance": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Provenance"
+          },
+          "risk_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risk Flags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "biz_no",
+          "biz_no_formatted"
+        ],
+        "title": "CompanyProfile"
+      },
+      "CompanyResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CompanyProfile"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "CompanyResponse"
+      },
+      "Conflict": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "chosen": {
+            "type": "string",
+            "title": "Chosen"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "others": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Others"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "chosen",
+          "source",
+          "others"
+        ],
+        "title": "Conflict"
+      },
+      "Contract": {
+        "properties": {
+          "cntrct_no": {
+            "type": "string",
+            "title": "Cntrct No"
+          },
+          "unty_cntrct_no": {
+            "type": "string",
+            "title": "Unty Cntrct No",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "contract_date": {
+            "type": "string",
+            "title": "Contract Date"
+          },
+          "amount_krw": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Krw"
+          },
+          "business_div": {
+            "type": "string",
+            "title": "Business Div",
+            "default": ""
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "default": ""
+          },
+          "agency": {
+            "type": "string",
+            "title": "Agency",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "cntrct_no",
+          "name",
+          "contract_date"
+        ],
+        "title": "Contract"
+      },
+      "ContractListResponse": {
+        "properties": {
+          "biz_no": {
+            "type": "string",
+            "title": "Biz No"
+          },
+          "biz_no_formatted": {
+            "type": "string",
+            "title": "Biz No Formatted"
+          },
+          "contracts": {
+            "items": {
+              "$ref": "#/components/schemas/Contract"
+            },
+            "type": "array",
+            "title": "Contracts"
+          },
+          "window": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Window"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceStatus"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "biz_no",
+          "biz_no_formatted",
+          "contracts",
+          "window",
+          "source",
+          "attribution"
+        ],
+        "title": "ContractListResponse"
+      },
+      "DartLinkRequest": {
+        "properties": {
+          "corp_code": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 8,
+            "title": "Corp Code",
+            "description": "OpenDART 고유번호 8자리",
+            "examples": [
+              "00126380"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "corp_code"
+        ],
+        "title": "DartLinkRequest"
+      },
+      "DartLinkResponse": {
+        "properties": {
+          "biz_no": {
+            "type": "string",
+            "title": "Biz No"
+          },
+          "corp_code": {
+            "type": "string",
+            "title": "Corp Code"
+          },
+          "corp_name": {
+            "type": "string",
+            "title": "Corp Name"
+          },
+          "stock_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Code"
+          },
+          "verified_at": {
+            "type": "string",
+            "title": "Verified At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "biz_no",
+          "corp_code",
+          "corp_name",
+          "verified_at"
+        ],
+        "title": "DartLinkResponse"
+      },
+      "DeliveryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "response_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Code"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "event_id",
+          "event_type",
+          "status",
+          "attempts"
+        ],
+        "title": "DeliveryOut"
+      },
+      "Disclosure": {
+        "properties": {
+          "rcept_no": {
+            "type": "string",
+            "title": "Rcept No"
+          },
+          "report_nm": {
+            "type": "string",
+            "title": "Report Nm"
+          },
+          "rcept_dt": {
+            "type": "string",
+            "title": "Rcept Dt"
+          },
+          "flr_nm": {
+            "type": "string",
+            "title": "Flr Nm",
+            "default": ""
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "rcept_no",
+          "report_nm",
+          "rcept_dt"
+        ],
+        "title": "Disclosure"
+      },
+      "DisclosureListResponse": {
+        "properties": {
+          "biz_no": {
+            "type": "string",
+            "title": "Biz No"
+          },
+          "biz_no_formatted": {
+            "type": "string",
+            "title": "Biz No Formatted"
+          },
+          "corp_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corp Code"
+          },
+          "disclosures": {
+            "items": {
+              "$ref": "#/components/schemas/Disclosure"
+            },
+            "type": "array",
+            "title": "Disclosures"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceStatus"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "biz_no",
+          "biz_no_formatted",
+          "disclosures",
+          "source",
+          "attribution"
+        ],
+        "title": "DisclosureListResponse"
+      },
+      "EventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "created_at",
+          "data"
+        ],
+        "title": "EventOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "KeyCreateRequest": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Label",
+            "default": "",
+            "examples": [
+              "acme-prod"
+            ]
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan",
+            "default": "free",
+            "examples": [
+              "starter"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "KeyCreateRequest"
+      },
+      "KeyCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "api_key": {
+            "type": "string",
+            "title": "Api Key",
+            "description": "이 응답에서만 노출됩니다. 안전한 곳에 보관하세요."
+          },
+          "prefix": {
+            "type": "string",
+            "title": "Prefix"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "api_key",
+          "prefix",
+          "label",
+          "plan",
+          "created_at"
+        ],
+        "title": "KeyCreated"
+      },
+      "KeyOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "prefix": {
+            "type": "string",
+            "title": "Prefix"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "quota_period": {
+            "type": "string",
+            "title": "Quota Period"
+          },
+          "quota_used": {
+            "type": "integer",
+            "title": "Quota Used"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "prefix",
+          "label",
+          "plan",
+          "active",
+          "created_at",
+          "quota_period",
+          "quota_used"
+        ],
+        "title": "KeyOut"
+      },
+      "Meta": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "title": "Latency Ms"
+          },
+          "cache": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Cache"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan",
+            "default": ""
+          },
+          "demo": {
+            "type": "boolean",
+            "title": "Demo",
+            "default": false
+          },
+          "degraded": {
+            "type": "boolean",
+            "title": "Degraded",
+            "default": false
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "본 응답은 공개된 기업 정보를 사업자등록번호 기준으로 통합한 참고 자료입니다. 법적 효력이 있는 증명이 아니며, 최종 판단은 원천 기관 원문을 확인하세요."
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "generated_at",
+          "latency_ms",
+          "cache",
+          "sources",
+          "attribution"
+        ],
+        "title": "Meta"
+      },
+      "PlanOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price_krw": {
+            "type": "integer",
+            "title": "Price Krw"
+          },
+          "price_usd": {
+            "type": "integer",
+            "title": "Price Usd"
+          },
+          "monthly_quota": {
+            "type": "integer",
+            "title": "Monthly Quota"
+          },
+          "requests_per_minute": {
+            "type": "integer",
+            "title": "Requests Per Minute"
+          },
+          "max_watches": {
+            "type": "integer",
+            "title": "Max Watches"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "disclosures": {
+            "type": "boolean",
+            "title": "Disclosures"
+          },
+          "contracts": {
+            "type": "boolean",
+            "title": "Contracts"
+          },
+          "webhooks": {
+            "type": "boolean",
+            "title": "Webhooks"
+          },
+          "bypass_cache": {
+            "type": "boolean",
+            "title": "Bypass Cache"
+          },
+          "bulk_lookup": {
+            "type": "boolean",
+            "title": "Bulk Lookup"
+          },
+          "history_days": {
+            "type": "integer",
+            "title": "History Days"
+          },
+          "tagline": {
+            "type": "string",
+            "title": "Tagline"
+          },
+          "checkout_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout Url",
+            "description": "Polar.sh 결제 링크 (유료 플랜, 설정된 경우)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "price_krw",
+          "price_usd",
+          "monthly_quota",
+          "requests_per_minute",
+          "max_watches",
+          "sources",
+          "disclosures",
+          "contracts",
+          "webhooks",
+          "bypass_cache",
+          "bulk_lookup",
+          "history_days",
+          "tagline"
+        ],
+        "title": "PlanOut"
+      },
+      "RunChecksRequest": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 50
+          }
+        },
+        "type": "object",
+        "title": "RunChecksRequest"
+      },
+      "SourceStatus": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "nts | opendart | g2b | fsc"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_data",
+              "unconfigured",
+              "error",
+              "timeout",
+              "rate_limited",
+              "skipped"
+            ],
+            "title": "Status"
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached",
+            "default": false
+          },
+          "latency_ms": {
+            "type": "integer",
+            "title": "Latency Ms",
+            "default": 0
+          },
+          "fetched_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "label",
+          "ok",
+          "status",
+          "attribution"
+        ],
+        "title": "SourceStatus"
+      },
+      "UsageOut": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "plan_name": {
+            "type": "string",
+            "title": "Plan Name"
+          },
+          "quota_limit": {
+            "type": "integer",
+            "title": "Quota Limit"
+          },
+          "quota_used": {
+            "type": "integer",
+            "title": "Quota Used"
+          },
+          "quota_remaining": {
+            "type": "integer",
+            "title": "Quota Remaining"
+          },
+          "quota_period": {
+            "type": "string",
+            "title": "Quota Period"
+          },
+          "requests_per_minute": {
+            "type": "integer",
+            "title": "Requests Per Minute"
+          },
+          "watches_used": {
+            "type": "integer",
+            "title": "Watches Used"
+          },
+          "watches_limit": {
+            "type": "integer",
+            "title": "Watches Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "plan_name",
+          "quota_limit",
+          "quota_used",
+          "quota_remaining",
+          "quota_period",
+          "requests_per_minute",
+          "watches_used",
+          "watches_limit"
+        ],
+        "title": "UsageOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WatchCreate": {
+        "properties": {
+          "biz_no": {
+            "type": "string",
+            "title": "Biz No",
+            "examples": [
+              "124-81-00998"
+            ]
+          },
+          "callback_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Callback Url",
+            "examples": [
+              "https://hooks.example.com/kcg"
+            ]
+          },
+          "events": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "company.status_changed",
+                    "company.tax_type_changed",
+                    "company.name_changed",
+                    "company.address_changed",
+                    "disclosure.new",
+                    "contract.new"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Events",
+            "description": "기본값: 6개 이벤트 전부"
+          }
+        },
+        "type": "object",
+        "required": [
+          "biz_no",
+          "callback_url"
+        ],
+        "title": "WatchCreate"
+      },
+      "WatchCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "biz_no": {
+            "type": "string",
+            "title": "Biz No"
+          },
+          "biz_no_formatted": {
+            "type": "string",
+            "title": "Biz No Formatted"
+          },
+          "callback_url": {
+            "type": "string",
+            "title": "Callback Url"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "last_checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Checked At"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "consecutive_failures": {
+            "type": "integer",
+            "title": "Consecutive Failures",
+            "default": 0
+          },
+          "snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Snapshot"
+          },
+          "delivery_stats": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Delivery Stats"
+          },
+          "secret": {
+            "type": "string",
+            "title": "Secret",
+            "description": "웹훅 서명 시크릿. 이 응답에서만 노출됩니다."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "biz_no",
+          "biz_no_formatted",
+          "callback_url",
+          "events",
+          "active",
+          "created_at",
+          "secret"
+        ],
+        "title": "WatchCreated"
+      },
+      "WatchOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "biz_no": {
+            "type": "string",
+            "title": "Biz No"
+          },
+          "biz_no_formatted": {
+            "type": "string",
+            "title": "Biz No Formatted"
+          },
+          "callback_url": {
+            "type": "string",
+            "title": "Callback Url"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "last_checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Checked At"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "consecutive_failures": {
+            "type": "integer",
+            "title": "Consecutive Failures",
+            "default": 0
+          },
+          "snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Snapshot"
+          },
+          "delivery_stats": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Delivery Stats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "biz_no",
+          "biz_no_formatted",
+          "callback_url",
+          "events",
+          "active",
+          "created_at"
+        ],
+        "title": "WatchOut"
+      },
+      "WatchUpdate": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "events": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "company.status_changed",
+                    "company.tax_type_changed",
+                    "company.name_changed",
+                    "company.address_changed",
+                    "disclosure.new",
+                    "contract.new"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "title": "WatchUpdate"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "companies",
+      "description": "사업자등록번호 통합 조회, 공시·계약 드릴다운, DART 고유번호 연결"
+    },
+    {
+      "name": "watches",
+      "description": "변경 감시 등록과 서명 웹훅 전송"
+    },
+    {
+      "name": "admin",
+      "description": "키 발급·폐기·쿼터 초기화, 크론용 일괄 점검 (X-Admin-Token)"
+    },
+    {
+      "name": "meta",
+      "description": "헬스, 요금제, 소스 상태, 사용량"
+    }
+  ]
+}

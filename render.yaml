@@ -1,0 +1,42 @@
+# $0 배포용 Render 블루프린트 (Free 플랜 · 유료 디스크/크론 없음)
+#
+# Render는 파일 이름이 정확히 `render.yaml`일 때만 블루프린트로 인식합니다.
+# 이 파일을 쓰려면:
+#     cp render.free.yaml render.yaml && git commit && git push
+# (기존 render.yaml은 Starter $7/월 + 1GB 디스크 구성입니다.)
+#
+# Free 플랜의 제약과 대응:
+#   - 디스크 없음 → SQLite는 /tmp(컨테이너 로컬)에 두고, 재배포·재시작 시 초기화됩니다.
+#     이력 보존이 필요해지면 Starter + 디스크로 옮기세요(render.yaml).
+#   - 15분 유휴 시 슬립, 다음 요청에서 콜드 스타트(수십 초).
+#   - Render Cron Job은 유료이므로, 변경 감지 크론은 GitHub Actions schedule 등
+#     외부 무료 스케줄러가 /v1/admin/checks/run 을 호출하는 방식(DEPLOY 문서 6장)을 사용합니다.
+services:
+  - type: web
+    name: k-company-graph
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: KCG_DATABASE_URL
+        value: sqlite:////tmp/kcg/kcg.db
+      - key: KCG_CACHE_DIR
+        value: /tmp/kcg/cache
+      # 비밀값: Render 대시보드(Environment)에서 입력. 여기에는 절대 넣지 않습니다.
+      - key: OPENDART_API_KEY
+        sync: false
+      - key: DATA_GO_KR_API_KEY
+        sync: false
+      - key: KCG_ADMIN_TOKEN
+        generateValue: true
+      - key: KCG_UPSTREAM_TIMEOUT_SECONDS
+        value: "6"
+      - key: KCG_UPSTREAM_BUDGET_SECONDS
+        value: "10"
+      - key: KCG_G2B_LOOKBACK_DAYS
+        value: "3"
+      - key: KCG_ALLOW_HTTP_WEBHOOKS
+        value: "0"
