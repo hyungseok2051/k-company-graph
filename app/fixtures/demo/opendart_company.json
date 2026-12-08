@@ -1,0 +1,21 @@
+{
+  "status": "000",
+  "message": "정상",
+  "corp_code": "00123456",
+  "corp_name": "(주)한빛테크",
+  "corp_name_eng": "HANBIT TECH CO., LTD.",
+  "stock_name": "한빛테크",
+  "stock_code": "",
+  "ceo_nm": "김도현",
+  "corp_cls": "E",
+  "jurir_no": "1101111234567",
+  "bizr_no": "1234567891",
+  "adres": "서울특별시 강남구 테헤란로 152",
+  "hm_url": "https://hanbit-tech.example",
+  "ir_url": "",
+  "phn_no": "02-555-0100",
+  "fax_no": "02-555-0101",
+  "induty_code": "620",
+  "est_dt": "20150302",
+  "acc_mt": "12"
+}

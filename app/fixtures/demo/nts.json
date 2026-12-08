@@ -1,0 +1,18 @@
+{
+  "status_code": "OK",
+  "request_cnt": 1,
+  "match_cnt": 1,
+  "data": [
+    {
+      "b_no": "1234567891",
+      "b_stt": "계속사업자",
+      "b_stt_cd": "01",
+      "tax_type": "부가가치세 일반과세자",
+      "tax_type_cd": "01",
+      "utcc_yn": "N",
+      "tax_type_change_dt": "20250101",
+      "invoice_apply_dt": "20250105",
+      "end_dt": ""
+    }
+  ]
+}

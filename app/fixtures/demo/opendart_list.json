@@ -1,0 +1,43 @@
+{
+  "status": "000",
+  "message": "정상",
+  "page_no": 1,
+  "page_count": 20,
+  "total_count": 3,
+  "total_page": 1,
+  "list": [
+    {
+      "corp_cls": "E",
+      "corp_name": "(주)한빛테크",
+      "corp_code": "00123456",
+      "stock_code": "",
+      "report_nm": "[기재정정]주요사항보고서(전환사채발행결정)",
+      "rcept_no": "20261201000123",
+      "flr_nm": "(주)한빛테크",
+      "rcept_dt": "20261201",
+      "rm": ""
+    },
+    {
+      "corp_cls": "E",
+      "corp_name": "(주)한빛테크",
+      "corp_code": "00123456",
+      "stock_code": "",
+      "report_nm": "분기보고서 (2026.09)",
+      "rcept_no": "20261114000456",
+      "flr_nm": "(주)한빛테크",
+      "rcept_dt": "20261114",
+      "rm": "연"
+    },
+    {
+      "corp_cls": "E",
+      "corp_name": "(주)한빛테크",
+      "corp_code": "00123456",
+      "stock_code": "",
+      "report_nm": "증권신고서(지분증권)",
+      "rcept_no": "20261005000789",
+      "flr_nm": "(주)한빛테크",
+      "rcept_dt": "20261005",
+      "rm": ""
+    }
+  ]
+}

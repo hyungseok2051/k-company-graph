@@ -1,0 +1,31 @@
+{
+  "response": {
+    "header": { "resultCode": "00", "resultMsg": "NORMAL SERVICE." },
+    "body": {
+      "numOfRows": 10,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": [
+        {
+          "crno": "1101111234567",
+          "corpNm": "한빛테크 주식회사",
+          "corpEnsnNm": "HANBIT TECH CO., LTD.",
+          "enpRprFnm": "김도현",
+          "corpRegMrktDcd": "E",
+          "corpRegMrktDcdNm": "기타",
+          "bzno": "1234567891",
+          "enpBsadr": "서울특별시 강남구 테헤란로 152",
+          "enpDtadr": "7층",
+          "enpHmpgUrl": "https://hanbit-tech.example",
+          "enpTlno": "02-555-0100",
+          "enpFxno": "02-555-0101",
+          "sicNm": "응용 소프트웨어 개발 및 공급업",
+          "enpEstbDt": "20150302",
+          "enpEmpeCnt": 42,
+          "enpStacMm": "12",
+          "enpMainBizNm": "공공데이터 플랫폼 구축"
+        }
+      ]
+    }
+  }
+}

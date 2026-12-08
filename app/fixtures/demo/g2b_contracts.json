@@ -1,0 +1,52 @@
+{
+  "response": {
+    "header": { "resultCode": "00", "resultMsg": "NORMAL SERVICE." },
+    "body": {
+      "numOfRows": 100,
+      "pageNo": 1,
+      "totalCount": 2,
+      "items": [
+        {
+          "cntrctNo": "R26TA01112233",
+          "untyCntrctNo": "R26TA0111223301",
+          "cntrctOrd": 0,
+          "cntrctNm": "스마트시티 통합관제 플랫폼 구축",
+          "bsnsDivNm": "용역",
+          "cntrctCnclsSttusNm": "총액계약",
+          "cntrctCnclsMthdNm": "제한경쟁",
+          "lngtrmCtnuDivNm": "신규(단기)",
+          "cntrctCnclsDate": "2026-12-04",
+          "cntrctPrd": "2026-12-10~2027-06-30",
+          "cntrctAmt": 185000000,
+          "dminsttNm": "서울특별시",
+          "rprsntCorpNm": "(주)한빛테크",
+          "rprsntCorpCeoNm": "김도현",
+          "rprsntCorpBizrno": "123-45-67891",
+          "rprsntCorpAdrs": "서울특별시 강남구 테헤란로 152",
+          "rprsntCorpContactTel": "02-555-0100",
+          "dataBssDate": "2026-12-05"
+        },
+        {
+          "cntrctNo": "R26TA01119988",
+          "untyCntrctNo": "R26TA0111998801",
+          "cntrctOrd": 0,
+          "cntrctNm": "사무용 복합기 임차",
+          "bsnsDivNm": "물품",
+          "cntrctCnclsSttusNm": "일반단가계약",
+          "cntrctCnclsMthdNm": "수의계약",
+          "lngtrmCtnuDivNm": "신규(단기)",
+          "cntrctCnclsDate": "2026-12-03",
+          "cntrctPrd": "",
+          "cntrctAmt": 4200000,
+          "dminsttNm": "한국도로공사",
+          "rprsntCorpNm": "대성오피스 주식회사",
+          "rprsntCorpCeoNm": "박서준",
+          "rprsntCorpBizrno": "211-86-12345",
+          "rprsntCorpAdrs": "경기도 성남시 분당구 판교로 1",
+          "rprsntCorpContactTel": "031-000-0000",
+          "dataBssDate": "2026-12-05"
+        }
+      ]
+    }
+  }
+}
