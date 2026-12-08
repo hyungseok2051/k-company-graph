@@ -1,0 +1,29 @@
+{
+  "id": "wch_fdf862307cd3448a85a6",
+  "biz_no": "1234567891",
+  "biz_no_formatted": "123-45-67891",
+  "callback_url": "https://hooks.example.com/kcg",
+  "events": [
+    "company.status_changed",
+    "company.tax_type_changed",
+    "company.name_changed",
+    "company.address_changed",
+    "disclosure.new",
+    "contract.new"
+  ],
+  "active": true,
+  "created_at": "2026-12-08T06:32:28+00:00",
+  "last_checked_at": "2026-12-08T06:32:28+00:00",
+  "last_error": null,
+  "consecutive_failures": 0,
+  "snapshot": {
+    "status": "계속사업자",
+    "tax_type": "부가가치세 일반과세자",
+    "name": "(주)한빛테크",
+    "disclosure_ids": 1,
+    "contract_ids": 1,
+    "captured_at": "2026-12-08T06:32:28+00:00"
+  },
+  "delivery_stats": {},
+  "secret": "whsec_REPLACE_WITH_YOUR_OWN_SECRET"
+}

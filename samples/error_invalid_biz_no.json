@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "invalid_biz_no_checksum",
+    "message": "사업자등록번호 체크섬이 맞지 않습니다. 번호를 다시 확인해 주세요.",
+    "biz_no": "123-45-67890"
+  },
+  "request_id": "req_a72a7e2676bb4f83"
+}

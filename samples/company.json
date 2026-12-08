@@ -1,0 +1,160 @@
+{
+  "data": {
+    "biz_no": "1234567891",
+    "biz_no_formatted": "123-45-67891",
+    "name": "(주)한빛테크",
+    "name_eng": "HANBIT TECH CO., LTD.",
+    "corp_code": "00123456",
+    "jurir_no": "1101111234567",
+    "stock_code": null,
+    "market": "기타",
+    "nts_status": "계속사업자",
+    "nts_status_code": "01",
+    "tax_type": "부가가치세 일반과세자",
+    "closure_date": null,
+    "representative": "김도현",
+    "address": "서울특별시 강남구 테헤란로 152",
+    "industry": "응용 소프트웨어 개발 및 공급업",
+    "industry_code": "620",
+    "founded_date": "2015-03-02",
+    "employee_count": 42,
+    "homepage": "https://hanbit-tech.example",
+    "fiscal_month": "12",
+    "main_business": "공공데이터 플랫폼 구축",
+    "disclosures": [
+      {
+        "rcept_no": "20261114000456",
+        "report_nm": "분기보고서 (2026.09)",
+        "rcept_dt": "2026-11-14",
+        "flr_nm": "(주)한빛테크",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261114000456"
+      }
+    ],
+    "contracts": [
+      {
+        "cntrct_no": "R26TA01112233",
+        "unty_cntrct_no": "R26TA0111223301",
+        "name": "스마트시티 통합관제 플랫폼 구축",
+        "contract_date": "2026-12-04",
+        "amount_krw": 185000000,
+        "business_div": "용역",
+        "method": "제한경쟁",
+        "agency": "서울특별시"
+      }
+    ],
+    "signals": {
+      "last_disclosure_date": "2026-11-14",
+      "disclosures_returned": 1,
+      "last_contract_date": "2026-12-04",
+      "contracts_in_window": 1,
+      "contract_amount_window_krw": 185000000,
+      "contract_window": {
+        "begin": "2026-12-06",
+        "end": "2026-12-08",
+        "days": 3,
+        "match_key": "rprsntCorpBizrno"
+      },
+      "sources_ok": [
+        "fsc",
+        "g2b",
+        "nts",
+        "opendart"
+      ],
+      "captured_at": "2026-12-08T06:32:28+00:00"
+    },
+    "conflicts": [
+      {
+        "field": "name",
+        "chosen": "(주)한빛테크",
+        "source": "opendart",
+        "others": {
+          "fsc": "한빛테크 주식회사"
+        }
+      }
+    ],
+    "provenance": {
+      "name": "opendart",
+      "name_eng": "fsc",
+      "jurir_no": "opendart",
+      "market": "opendart",
+      "representative": "opendart",
+      "address": "opendart",
+      "founded_date": "opendart",
+      "homepage": "opendart",
+      "fiscal_month": "opendart",
+      "nts_status": "nts",
+      "nts_status_code": "nts",
+      "tax_type": "nts",
+      "corp_code": "opendart",
+      "industry": "fsc",
+      "industry_code": "opendart",
+      "employee_count": "fsc",
+      "main_business": "fsc"
+    },
+    "risk_flags": [
+      "source_disagreement"
+    ]
+  },
+  "meta": {
+    "request_id": "req_6264b879a6594da5",
+    "generated_at": "2026-12-08T06:32:28+00:00",
+    "latency_ms": 4,
+    "cache": {
+      "nts": false,
+      "opendart": false,
+      "fsc": false,
+      "g2b": false
+    },
+    "sources": [
+      {
+        "source": "nts",
+        "label": "국세청 사업자등록 상태조회 (data.go.kr)",
+        "ok": true,
+        "status": "ok",
+        "cached": false,
+        "latency_ms": 1,
+        "fetched_at": "2026-12-08T06:32:28+00:00",
+        "error": null,
+        "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)"
+      },
+      {
+        "source": "opendart",
+        "label": "금융감독원 OpenDART (전자공시)",
+        "ok": true,
+        "status": "ok",
+        "cached": false,
+        "latency_ms": 0,
+        "fetched_at": "2026-12-08T06:32:28+00:00",
+        "error": null,
+        "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)"
+      },
+      {
+        "source": "fsc",
+        "label": "금융위원회 기업기본정보 (data.go.kr)",
+        "ok": true,
+        "status": "ok",
+        "cached": false,
+        "latency_ms": 0,
+        "fetched_at": "2026-12-08T06:32:28+00:00",
+        "error": null,
+        "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)"
+      },
+      {
+        "source": "g2b",
+        "label": "조달청 나라장터 계약정보 (data.go.kr)",
+        "ok": true,
+        "status": "ok",
+        "cached": false,
+        "latency_ms": 0,
+        "fetched_at": "2026-12-08T06:32:28+00:00",
+        "error": null,
+        "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)"
+      }
+    ],
+    "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)",
+    "plan": "starter",
+    "demo": false,
+    "degraded": false,
+    "disclaimer": "본 응답은 공개된 기업 정보를 사업자등록번호 기준으로 통합한 참고 자료입니다. 법적 효력이 있는 증명이 아니며, 최종 판단은 원천 기관 원문을 확인하세요."
+  }
+}

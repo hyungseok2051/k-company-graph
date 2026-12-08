@@ -1,0 +1,27 @@
+{
+  "_headers": {
+    "X-KCG-Event": "disclosure.new",
+    "X-KCG-Delivery": "dlv_0f006615eea54e69959b",
+    "X-KCG-Signature": "t=1796711548,v1=064cc53b5f77bd199e41d360043911e45fe7a4f94f668e9aef6418386f425c2e"
+  },
+  "_body": {
+    "api_version": "2026-12-08",
+    "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)",
+    "company": {
+      "biz_no": "1234567891",
+      "name": "(주)한빛테크"
+    },
+    "created_at": "2026-12-08T06:32:28+00:00",
+    "data": {
+      "rcept_no": "20261208000999",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000999"
+    },
+    "id": "evt_8cf39e5d48a545f49666",
+    "livemode": true,
+    "type": "disclosure.new",
+    "watch": {
+      "biz_no": "1234567891",
+      "id": "wch_fdf862307cd3448a85a6"
+    }
+  }
+}

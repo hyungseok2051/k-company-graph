@@ -1,0 +1,109 @@
+{
+  "watch_id": "wch_fdf862307cd3448a85a6",
+  "checked_at": "2026-12-08T06:32:28+00:00",
+  "events": [
+    {
+      "id": "evt_78cc2d9e51444af98f6f",
+      "type": "company.status_changed",
+      "created_at": "2026-12-08T06:32:28+00:00",
+      "data": {
+        "field": "영업상태",
+        "from": "계속사업자",
+        "to": "폐업",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "id": "evt_8cf39e5d48a545f49666",
+      "type": "disclosure.new",
+      "created_at": "2026-12-08T06:32:28+00:00",
+      "data": {
+        "rcept_no": "20261208000999",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000999"
+      }
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "dlv_cf2f5d80081d4584a676",
+      "event_id": "evt_78cc2d9e51444af98f6f",
+      "event_type": "company.status_changed",
+      "status": "delivered",
+      "attempts": 1,
+      "response_code": 200,
+      "error": null,
+      "delivered_at": "2026-12-08T06:32:28+00:00"
+    },
+    {
+      "id": "dlv_0f006615eea54e69959b",
+      "event_id": "evt_8cf39e5d48a545f49666",
+      "event_type": "disclosure.new",
+      "status": "delivered",
+      "attempts": 1,
+      "response_code": 200,
+      "error": null,
+      "delivered_at": "2026-12-08T06:32:28+00:00"
+    }
+  ],
+  "sources": [
+    {
+      "source": "nts",
+      "label": "국세청 사업자등록 상태조회 (data.go.kr)",
+      "ok": true,
+      "status": "ok",
+      "cached": false,
+      "latency_ms": 0,
+      "fetched_at": "2026-12-08T06:32:28+00:00",
+      "error": null,
+      "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)"
+    },
+    {
+      "source": "opendart",
+      "label": "금융감독원 OpenDART (전자공시)",
+      "ok": true,
+      "status": "ok",
+      "cached": false,
+      "latency_ms": 0,
+      "fetched_at": "2026-12-08T06:32:28+00:00",
+      "error": null,
+      "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)"
+    },
+    {
+      "source": "fsc",
+      "label": "금융위원회 기업기본정보 (data.go.kr)",
+      "ok": true,
+      "status": "ok",
+      "cached": false,
+      "latency_ms": 0,
+      "fetched_at": "2026-12-08T06:32:28+00:00",
+      "error": null,
+      "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)"
+    },
+    {
+      "source": "g2b",
+      "label": "조달청 나라장터 계약정보 (data.go.kr)",
+      "ok": true,
+      "status": "ok",
+      "cached": false,
+      "latency_ms": 0,
+      "fetched_at": "2026-12-08T06:32:28+00:00",
+      "error": null,
+      "attribution": "출처: 금융감독원 OpenDART, 국세청 사업자등록 상태조회, 조달청 나라장터(G2B), 금융위원회 기업기본정보 (data.go.kr)"
+    }
+  ],
+  "snapshot": {
+    "status": "폐업",
+    "status_code": "03",
+    "tax_type": "부가가치세 일반과세자",
+    "name": "(주)한빛테크",
+    "address": "서울특별시 강남구 테헤란로 152",
+    "disclosure_ids": [
+      "20261208000999",
+      "20261114000456"
+    ],
+    "contract_ids": [
+      "R26TA01112233"
+    ],
+    "captured_at": "2026-12-08T06:32:28+00:00"
+  }
+}
