@@ -2201,6 +2201,23 @@
             "examples": [
               "starter"
             ]
+          },
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key",
+            "description": "고객이 이미 가진 키(예: Polar 라이선스 키)를 그대로 등록할 때만 지정",
+            "examples": [
+              "KCG-XXXX-XXXX-XXXX"
+            ]
           }
         },
         "type": "object",
