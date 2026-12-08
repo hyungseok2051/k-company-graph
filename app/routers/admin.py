@@ -28,6 +28,13 @@ router = APIRouter(prefix="/v1/admin", tags=["admin"], dependencies=[Depends(req
 class KeyCreateRequest(BaseModel):
     label: str = Field(default="", max_length=120, examples=["acme-prod"])
     plan: str = Field(default="free", examples=["starter"])
+    api_key: str | None = Field(
+        default=None,
+        min_length=8,
+        max_length=128,
+        description="고객이 이미 가진 키(예: Polar 라이선스 키)를 그대로 등록할 때만 지정",
+        examples=["KCG-XXXX-XXXX-XXXX"],
+    )
 
 
 class RunChecksRequest(BaseModel):
@@ -55,7 +62,14 @@ async def create_key(payload: KeyCreateRequest, session: Session = Depends(db.ge
             status_code=422,
             detail={"code": "unknown_plan", "message": f"플랜은 {', '.join(PLANS)} 중 하나입니다."},
         )
-    row, full = security.create_api_key(session, label=payload.label, plan=plan_id)
+    if payload.api_key and security.find_key(session, payload.api_key.strip()) is not None:
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "api_key_exists", "message": "이미 등록된 키 값입니다."},
+        )
+    row, full = security.create_api_key(
+        session, label=payload.label, plan=plan_id, provided=payload.api_key
+    )
     return KeyCreated(
         id=row.id,
         api_key=full,
