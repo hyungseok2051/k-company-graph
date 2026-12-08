@@ -4,6 +4,24 @@
 
 공공 API만 사용합니다. 크롤링 없음, 우회 없음, 개인정보 없음(법인·사업자 정보만).
 
+## 라이브
+
+- 서비스: https://k-company-graph.onrender.com (Render Free · Singapore · $0)
+- API 문서: https://k-company-graph.onrender.com/docs
+- 요금제 JSON: https://k-company-graph.onrender.com/v1/plans — 유료 플랜의 `checkout_url` 이 Polar.sh 결제 링크입니다.
+
+| 플랜 | 결제 링크 (Polar.sh, 테스트 모드) |
+|---|---|
+| Starter $75/월 | https://buy.polar.sh/polar_cl_RpeMorV1Z0E3ZWoaNAgtmq9tUU8QVlQJjpIdF0dtzjG |
+| Pro $225/월 | https://buy.polar.sh/polar_cl_hGt2X3ZZ47S22PP7wGzo5DY2nI9Ze7cIJAE2715A7G7 |
+| Business $375/월 | https://buy.polar.sh/polar_cl_MlGpaDuarV6sEdGhlyjlDsJWK13mlKBXln6I64IZVA8 |
+
+결제 시 발급되는 라이선스 키(`KCG-…`)는 `POST /v1/admin/keys` 의 `api_key` 필드로 등록하면
+그대로 `X-API-Key` 로 쓸 수 있습니다.
+
+> 무료 플랜은 15분 유휴 시 슬립하고, 재배포·재시작 때 SQLite(`/tmp`)가 초기화되어 API 키도 다시 발급해야 합니다.
+
+
 ```
 GET /v1/companies/124-81-00998     → 국세청 영업상태 + OpenDART 공시 + 금융위 기업개황 + 나라장터 계약
 POST /v1/watches                   → 이 사업자번호가 바뀌면 알려달라 (폐업, 새 공시, 새 계약)
