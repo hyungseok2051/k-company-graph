@@ -33,8 +33,21 @@ def hash_key(key: str) -> str:
     return hashlib.sha256(key.encode("utf-8")).hexdigest()
 
 
-def create_api_key(session: Session, label: str = "", plan: str = "free") -> tuple[db.ApiKey, str]:
-    full, digest, prefix = generate_api_key()
+def create_api_key(
+    session: Session,
+    label: str = "",
+    plan: str = "free",
+    provided: str | None = None,
+) -> tuple[db.ApiKey, str]:
+    """Create a key row. ``provided`` registers a customer-supplied key value
+    (for example a Polar.sh license key) instead of generating a random one;
+    only its hash is stored, exactly like a generated key."""
+    if provided:
+        full = provided.strip()
+        digest = hash_key(full)
+        prefix = full[:12]
+    else:
+        full, digest, prefix = generate_api_key()
     row = db.ApiKey(key_hash=digest, prefix=prefix, label=label[:120], plan=plan, active=True)
     session.add(row)
     session.flush()
